@@ -22,6 +22,9 @@ public class CommandRegistry {
     registerIfEnabled(commands, "timeutils", CommandTimeUtils.createCommand("timeutils"));
   }
 
+  /*
+  Register commands if enabled in configuration.
+   */
   private void registerIfEnabled(
       Commands registrar, String configName, LiteralCommandNode<CommandSourceStack> command) {
     if (!plugin.getConfig().getBoolean("commands." + configName + ".enabled", true)) {
