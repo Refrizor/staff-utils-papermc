@@ -3,6 +3,7 @@ package me.refrizor.help;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.entity.Player;
 import org.eclipse.sisu.Nullable;
 import org.jetbrains.annotations.NotNull;
 
