@@ -68,9 +68,9 @@ public class HelpMenuBuilder {
     }
 
     if (hasRestriction(MenuRestriction.REQUIRE_PLAYER)) {
-      source
-          .getSender()
-          .sendMessage(Component.text("You must be a player to execute this command."));
+      if(!(source.getSender() instanceof Player)){
+        source.getSender().sendMessage(Component.text("You must be a player to execute this command."));
+      }
       return;
     }
 
