@@ -5,6 +5,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public class StaffToolsPlugin extends JavaPlugin {
   private CommandRegistry commandRegistry;
+  @SuppressWarnings("unused")
+  private EventRegistry eventRegistry;
 
   @Override
   public void onEnable() {
@@ -14,6 +16,8 @@ public class StaffToolsPlugin extends JavaPlugin {
     getLifecycleManager()
         .registerEventHandler(
             LifecycleEvents.COMMANDS, event -> commandRegistry.registerCommands(event.registrar()));
+
+    eventRegistry = new EventRegistry(this);
   }
 
   @Override
