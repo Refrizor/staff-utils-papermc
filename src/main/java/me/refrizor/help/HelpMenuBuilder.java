@@ -25,7 +25,7 @@ public class HelpMenuBuilder {
       @Nullable String title, List<HelpItem> helpItemList, MenuRestriction... restrictions) {
     this.title = title == null ? "Help Menu" : title;
     this.helpItemList = helpItemList == null ? new ArrayList<>() : helpItemList;
-    this.restrictions = List.of(restrictions);
+    this.restrictions = new ArrayList<>(List.of(restrictions));
   }
 
   public HelpMenuBuilder buildHelpMenu() {
