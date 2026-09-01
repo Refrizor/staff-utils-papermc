@@ -1,0 +1,7 @@
+name: StaffTools
+version: 0.1.0
+authors: [Refrizor]
+description: Provides various tools for staff members.
+main: me.refrizor.StaffToolsPlugin
+api-version: 26.2
+prefix: StaffTools
