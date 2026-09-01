@@ -32,10 +32,12 @@ public class HelpMenuBuilder {
   public HelpMenuBuilder buildHelpMenu() {
 
     helpComponent = Component.empty().append(Component.newline());
-    helpComponent = helpComponent.append(Component.text(this.title + ":", NamedTextColor.GOLD)).append(Component.newline());
+    helpComponent =
+        helpComponent
+            .append(Component.text(this.title + ":", NamedTextColor.GOLD))
+            .append(Component.newline());
 
     Component helpItemPrefix = Component.text("- ", NamedTextColor.GRAY);
-
 
     for (HelpItem helpItem : helpItemList) {
       helpComponent =
@@ -69,8 +71,10 @@ public class HelpMenuBuilder {
     }
 
     if (hasRestriction(MenuRestriction.REQUIRE_PLAYER)) {
-      if(!(source.getSender() instanceof Player)){
-        source.getSender().sendMessage(Component.text("You must be a player to execute this command."));
+      if (!(source.getSender() instanceof Player)) {
+        source
+            .getSender()
+            .sendMessage(Component.text("You must be a player to execute this command."));
       }
       return;
     }
