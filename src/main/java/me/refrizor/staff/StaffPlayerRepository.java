@@ -8,6 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -19,19 +20,22 @@ public class StaffPlayerRepository {
     this.databaseManager = databaseManager;
   }
 
-  public CompletableFuture<StaffPlayer> getStaffPlayer(UUID uuid) {
+  public CompletableFuture<Optional<StaffPlayer>> getStaffPlayer(UUID uuid) {
     return CompletableFuture.supplyAsync(
         () -> {
-          try (Connection connection = databaseManager.getConnection()) {
-            PreparedStatement statement =
-                connection.prepareStatement("SELECT * FROM staff_players WHERE mojang_id = ?");
+          try (Connection connection = databaseManager.getConnection();
+              PreparedStatement statement =
+                  connection.prepareStatement("SELECT * FROM staff_players WHERE mojang_id = ?")) {
+
             statement.setString(1, uuid.toString());
-            ResultSet resultSet = statement.executeQuery();
-            StaffPlayer staffPlayer = null;
-            if (resultSet.next()) {
-              staffPlayer = StaffPlayerMapper.map(resultSet);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+              if (resultSet.next()) {
+                return Optional.of(StaffPlayerMapper.map(resultSet));
+              }
+
+              return Optional.empty();
             }
-            return staffPlayer;
           } catch (SQLException e) {
             throw new CompletionException(e);
           }
