@@ -5,16 +5,19 @@ import org.sqlite.SQLiteDataSource;
 
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Logger;
 
 public class DatabaseManager {
+  public static final String CONNECTION_ESTABLISHED_TEXT = "Database connection established.";
+  public static final String CONNECTION_FAILED_TEXT = "Failed to establish database connection.";
+  public static final String CONNECTION_META_DRIVER_TEXT = "Driver:";
   private final SQLiteDataSource dataSource;
   private final Logger logger;
-  private final ExecutorService executor =
-    Executors.newSingleThreadExecutor();
+  private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
   public DatabaseManager(Path databasePath, Logger logger) {
     SQLiteConfig config = new SQLiteConfig();
@@ -36,12 +39,23 @@ public class DatabaseManager {
 
   public void initialize() throws SQLException {
     Connection connection = getConnection();
+    var metadata = connection.getMetaData();
     if (!connection.isClosed()) {
-      logger.info(
-          "Database connection established. Driver: "
-              + connection.getMetaData().getDriverVersion());
+      logger.info(DbMessageHelper.getConnectionStatus(metadata));
     } else {
-      logger.warning("Database connection could not be established.");
+      logger.warning(CONNECTION_FAILED_TEXT);
+    }
+  }
+
+  public static class DbMessageHelper {
+    public static String getConnectionStatus(DatabaseMetaData databaseMetaData)
+        throws SQLException {
+      return "%s %s %s (%s)"
+          .formatted(
+              CONNECTION_ESTABLISHED_TEXT,
+              CONNECTION_META_DRIVER_TEXT,
+              databaseMetaData.getDriverName(),
+              databaseMetaData.getDriverVersion());
     }
   }
 }
