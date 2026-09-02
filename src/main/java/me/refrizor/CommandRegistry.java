@@ -5,13 +5,16 @@ import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import me.refrizor.commands.CommandFly;
+import me.refrizor.commands.CommandStaff;
 import me.refrizor.commands.CommandTimeUtils;
 
 public class CommandRegistry {
   private final StaffToolsPlugin plugin;
+  private final DIContainer diContainer;
 
-  public CommandRegistry(StaffToolsPlugin plugin) {
+  public CommandRegistry(StaffToolsPlugin plugin, DIContainer diContainer) {
     this.plugin = plugin;
+    this.diContainer = diContainer;
   }
 
   public void registerCommands(Commands commands) {
@@ -20,6 +23,7 @@ public class CommandRegistry {
 
     // Brigadier commands
     registerIfEnabled(commands, "timeutils", CommandTimeUtils.createCommand("timeutils"));
+    registerIfEnabled(commands, "staff", new CommandStaff(diContainer.getStaffPlayerService()).createCommand("staff"));
   }
 
   /*
