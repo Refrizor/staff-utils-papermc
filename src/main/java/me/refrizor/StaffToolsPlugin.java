@@ -13,7 +13,7 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 
 public class StaffToolsPlugin extends JavaPlugin {
-  private final DeveloperOptions developerOptions;
+  private final DeveloperOptions developerOptions = new DeveloperOptions();
   private CommandRegistry commandRegistry;
 
   @SuppressWarnings("unused")
@@ -21,10 +21,6 @@ public class StaffToolsPlugin extends JavaPlugin {
 
   private DatabaseMigrator migrator;
   private DatabaseManager databaseManager;
-
-  private StaffToolsPlugin() {
-    this.developerOptions = new DeveloperOptions();
-  }
 
   @Override
   public void onEnable() {
