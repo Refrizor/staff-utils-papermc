@@ -5,6 +5,8 @@ import me.refrizor.db.DatabaseManager;
 import me.refrizor.db.migration.DatabaseMigrator;
 import me.refrizor.developer.DeveloperFlag;
 import me.refrizor.developer.DeveloperOptions;
+import me.refrizor.staff.StaffPlayerRepository;
+import me.refrizor.staff.StaffPlayerService;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -14,6 +16,7 @@ import java.sql.SQLException;
 
 public class StaffToolsPlugin extends JavaPlugin {
   private final DeveloperOptions developerOptions = new DeveloperOptions();
+  private DIContainer diContainer;
   private CommandRegistry commandRegistry;
 
   @SuppressWarnings("unused")
@@ -33,7 +36,9 @@ public class StaffToolsPlugin extends JavaPlugin {
       new DatabaseManager(getOrCreateDataFolder().resolve("stafftools.db"), getLogger());
     migrator = new DatabaseMigrator(databaseManager, getLogger());
 
-    commandRegistry = new CommandRegistry(this);
+    diContainer = new DIContainer(new StaffPlayerService(new StaffPlayerRepository(databaseManager)));
+
+    commandRegistry = new CommandRegistry(this, diContainer);
     getLifecycleManager()
         .registerEventHandler(
             LifecycleEvents.COMMANDS, event -> commandRegistry.registerCommands(event.registrar()));
