@@ -2,16 +2,14 @@ package me.refrizor.developer;
 
 import org.bukkit.configuration.file.FileConfiguration;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.logging.Logger;
 
 public class DeveloperOptions {
-  private final List<DeveloperFlag> developerFlags;
+  private final Set<DeveloperFlag> developerFlags;
 
   public DeveloperOptions() {
-    developerFlags = new ArrayList<>();
+    developerFlags = EnumSet.noneOf(DeveloperFlag.class);
   }
 
   public DeveloperOptions setOptions(DeveloperFlag... options) {
