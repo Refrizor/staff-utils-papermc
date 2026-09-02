@@ -1,8 +1,8 @@
 package me.refrizor.help;
 
 public class HelpItem {
-    String argLabel;
-    String description;
+    private final String argLabel;
+    private final String description;
 
     public HelpItem(String argLabel, String description) {
         this.argLabel = argLabel;
