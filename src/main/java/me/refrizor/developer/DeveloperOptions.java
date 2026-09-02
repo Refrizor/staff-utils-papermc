@@ -29,16 +29,15 @@ public class DeveloperOptions {
   }
 
   public void loadOptions(FileConfiguration config, Logger logger) {
-    List<String> flags = config.getStringList("developer.flags");
+    developerFlags.clear();
 
-    for (String flag : flags) {
+    for (String flag : config.getStringList("developer.flags")) {
       try {
         DeveloperFlag option = DeveloperFlag.valueOf(flag);
-        addOption(option);
+        developerFlags.add(option);
         logger.info("Developer flag loaded: " + option);
-
       } catch (IllegalArgumentException e) {
-        logger.warning("Unknown flag: " + flag);
+        logger.warning("Unknown developer flag: " + flag);
       }
     }
   }
