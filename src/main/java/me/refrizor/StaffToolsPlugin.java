@@ -36,7 +36,7 @@ public class StaffToolsPlugin extends JavaPlugin {
       new DatabaseManager(getOrCreateDataFolder().resolve("stafftools.db"), getLogger());
     migrator = new DatabaseMigrator(databaseManager, getLogger());
 
-    diContainer = new DIContainer(new StaffPlayerService(new StaffPlayerRepository(databaseManager)));
+    diContainer = new DIContainer(databaseManager, new StaffPlayerService(new StaffPlayerRepository(databaseManager)));
 
     commandRegistry = new CommandRegistry(this, diContainer);
     getLifecycleManager()
