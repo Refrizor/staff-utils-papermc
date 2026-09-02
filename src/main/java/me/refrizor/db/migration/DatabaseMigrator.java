@@ -15,7 +15,8 @@ import java.util.logging.Logger;
 public class DatabaseMigrator {
   private final DatabaseManager databaseManager;
   private final Logger logger;
-  private final List<Migration> migrations = List.of(new InitialSchemaMigration());
+  private final List<Migration> migrations =
+      List.of(new InitialSchemaMigration(), new Migration002DevStuff());
 
   public DatabaseMigrator(DatabaseManager databaseManager, Logger logger) {
     this.databaseManager = databaseManager;

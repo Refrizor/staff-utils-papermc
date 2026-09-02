@@ -21,12 +21,23 @@ public class InitialSchemaMigration implements Migration {
     try (Statement statement = connection.createStatement()) {
       statement.executeUpdate(
           """
+
+          CREATE TABLE staff_players (
+            mojang_id UUID PRIMARY KEY,
+            mojang_username STRING NOT NULL,
+            role STRING NOT NULL,
+            added_at_ms BIGINT NOT NULL,
+            added_by_mojang_id UUID NULL
+          );
+          CREATE UNIQUE INDEX idx_staff_player_role ON staff_players (role);
+
           CREATE TABLE staff_actions (
               id INTEGER PRIMARY KEY AUTOINCREMENT,
               player_uuid TEXT NOT NULL,
               action TEXT NOT NULL,
               created_at INTEGER NOT NULL
-          )
+          );
+
           """);
     }
   }

@@ -6,11 +6,15 @@ import org.sqlite.SQLiteDataSource;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.logging.Logger;
 
 public class DatabaseManager {
   private final SQLiteDataSource dataSource;
   private final Logger logger;
+  private final ExecutorService executor =
+    Executors.newSingleThreadExecutor();
 
   public DatabaseManager(Path databasePath, Logger logger) {
     SQLiteConfig config = new SQLiteConfig();
@@ -24,6 +28,10 @@ public class DatabaseManager {
 
   public Connection getConnection() throws SQLException {
     return dataSource.getConnection();
+  }
+
+  public ExecutorService getExecutor() {
+    return executor;
   }
 
   public void initialize() throws SQLException {
