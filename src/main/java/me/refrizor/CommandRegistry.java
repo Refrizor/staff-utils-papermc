@@ -24,7 +24,14 @@ public class CommandRegistry {
 
     // Brigadier commands
     registerIfEnabled(commands, "timeutils", CommandTimeUtils.createCommand("timeutils"));
-    registerIfEnabled(commands, "staffutils", new CommandStaffUtils(diContainer.getDatabaseManager()).createCommand("staffutils"));
+    registerIfEnabled(
+        commands,
+        "staffutils",
+        new CommandStaffUtils(
+                diContainer.getDatabaseManager(),
+                diContainer.getStaffPlayerService(),
+                diContainer.getAuditLogRepository())
+            .createCommand("staffutils"));
     registerIfEnabled(
         commands,
         "staff",
@@ -44,7 +51,7 @@ public class CommandRegistry {
   }
 
   private void registerIfEnabled(
-          Commands registrar, String configName, String label, final BasicCommand command) {
+      Commands registrar, String configName, String label, final BasicCommand command) {
     if (!plugin.getConfig().getBoolean("commands." + configName + ".enabled", true)) {
       return;
     }
