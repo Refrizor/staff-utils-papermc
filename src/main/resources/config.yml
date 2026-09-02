@@ -2,3 +2,4 @@ hello: "world"
 developer:
   flags:
     - "FORCE_FACTORY_NEW_ON_BOOT"
+# TODO remove this flag later; intended for these current dev builds
