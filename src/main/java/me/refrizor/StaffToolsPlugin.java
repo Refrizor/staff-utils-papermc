@@ -73,14 +73,14 @@ public class StaffToolsPlugin extends JavaPlugin {
   private void handleFactoryReset() {
     if (developerOptions.hasFlag(DeveloperFlag.FORCE_FACTORY_NEW_ON_BOOT)) {
       try {
-        Files.delete(getDataPath().resolve("config.yml"));
+        Files.deleteIfExists(getDataPath().resolve("config.yml"));
 
         if (databaseManager != null) {
           throw new IllegalStateException(
               "Database Manager should be inactive before deleting the database file.");
         }
 
-        Files.delete(getDataPath().resolve("stafftools.db"));
+        Files.deleteIfExists(getDataPath().resolve("stafftools.db"));
 
         getLogger().warning("[Factory Reset] Config and database deleted.");
       } catch (IOException e) {
