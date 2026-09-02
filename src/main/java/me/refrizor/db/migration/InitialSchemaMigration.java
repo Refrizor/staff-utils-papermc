@@ -22,6 +22,17 @@ public class InitialSchemaMigration implements Migration {
       statement.executeUpdate(
           """
 
+            CREATE TABLE audit_logs (
+            id UUID PRIMARY KEY,
+            subjectActorId STRING NOT NULL,
+            action STRING NOT NULL,
+            worldName STRING NULL,
+            result  STRING NOT NULL,
+            reason  STRING NULL,
+            metadata  STRING NULL,
+            createdAtMs BIGINT NOT NULL
+          );
+
           CREATE TABLE staff_players (
             mojang_id UUID PRIMARY KEY,
             mojang_username STRING NOT NULL,
