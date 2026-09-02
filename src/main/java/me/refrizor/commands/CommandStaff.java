@@ -3,6 +3,7 @@ package me.refrizor.commands;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
+import me.refrizor.StaffToolsPlugin;
 import me.refrizor.help.HelpItem;
 import me.refrizor.help.HelpMenuBuilder;
 import me.refrizor.staff.StaffPlayer;
@@ -23,9 +24,11 @@ public class CommandStaff {
           new HelpItem("list", "List all staff members."),
           new HelpItem("add", "Add a staff member."),
           new HelpItem("remove", "Remove a staff member."));
+  private final StaffToolsPlugin plugin;
   private final StaffPlayerService service;
 
-  public CommandStaff(StaffPlayerService service) {
+  public CommandStaff(StaffToolsPlugin plugin, StaffPlayerService service) {
+    this.plugin = plugin;
     this.service = service;
   }
 
@@ -40,8 +43,32 @@ public class CommandStaff {
             Commands.literal("list")
                 .executes(
                     ctx -> {
-                      List<StaffPlayer> staffPlayers = this.service.getAllStaffPlayers();
-                      ctx.getSource().getSender().sendMessage(buildStaffList(staffPlayers));
+                      var sender = ctx.getSource().getSender();
+                      this.service
+                          .getAllStaffPlayers()
+                          .whenComplete(
+                              (staffPlayers, error) ->
+                                  plugin
+                                      .getServer()
+                                      .getScheduler()
+                                      .runTask(
+                                          plugin,
+                                          () -> {
+                                            if (error != null) {
+                                              plugin
+                                                  .getLogger()
+                                                  .warning(
+                                                      "Failed to load staff players: "
+                                                          + error.getMessage());
+                                              sender.sendMessage(
+                                                  Component.text(
+                                                      "Unable to load the staff list right now.",
+                                                      NamedTextColor.RED));
+                                              return;
+                                            }
+
+                                            sender.sendMessage(buildStaffList(staffPlayers));
+                                          }));
                       return 1;
                     }))
         .build();
