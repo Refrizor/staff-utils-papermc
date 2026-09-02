@@ -12,10 +12,8 @@ import java.sql.SQLException;
 
 public class StaffToolsPlugin extends JavaPlugin {
   private CommandRegistry commandRegistry;
-
   @SuppressWarnings("unused")
   private EventRegistry eventRegistry;
-
   private DatabaseMigrator migrator;
   private DatabaseManager databaseManager;
 
