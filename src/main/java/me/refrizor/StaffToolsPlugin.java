@@ -2,9 +2,11 @@ package me.refrizor;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import me.refrizor.db.DatabaseManager;
+import me.refrizor.db.audit.AuditLogRepository;
 import me.refrizor.db.migration.DatabaseMigrator;
 import me.refrizor.developer.DeveloperFlag;
 import me.refrizor.developer.DeveloperOptions;
+import me.refrizor.staff.StaffPlayerCache;
 import me.refrizor.staff.StaffPlayerRepository;
 import me.refrizor.staff.StaffPlayerService;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -33,10 +35,15 @@ public class StaffToolsPlugin extends JavaPlugin {
     handleFactoryReset();
 
     databaseManager =
-      new DatabaseManager(getOrCreateDataFolder().resolve("stafftools.db"), getLogger());
+        new DatabaseManager(getOrCreateDataFolder().resolve("stafftools.db"), getLogger());
     migrator = new DatabaseMigrator(databaseManager, getLogger());
 
-    diContainer = new DIContainer(databaseManager, new StaffPlayerService(new StaffPlayerRepository(databaseManager)));
+    diContainer =
+        new DIContainer(
+            databaseManager,
+            new StaffPlayerService(
+                new StaffPlayerRepository(databaseManager), new StaffPlayerCache()),
+            new AuditLogRepository(databaseManager));
 
     commandRegistry = new CommandRegistry(this, diContainer);
     getLifecycleManager()
