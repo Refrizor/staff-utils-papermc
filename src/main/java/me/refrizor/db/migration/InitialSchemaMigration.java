@@ -29,7 +29,7 @@ public class InitialSchemaMigration implements Migration {
             added_at_ms BIGINT NOT NULL,
             added_by_mojang_id UUID NULL
           );
-          CREATE UNIQUE INDEX idx_staff_player_role ON staff_players (role);
+          CREATE INDEX idx_staff_player_role ON staff_players (role);
 
           CREATE TABLE staff_actions (
               id INTEGER PRIMARY KEY AUTOINCREMENT,
