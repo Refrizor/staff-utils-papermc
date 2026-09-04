@@ -17,7 +17,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
 import java.sql.SQLException;
 
 public class StaffToolsPlugin extends JavaPlugin {
@@ -38,7 +37,7 @@ public class StaffToolsPlugin extends JavaPlugin {
     getOrCreateDataFolder();
     saveDefaultConfig();
 
-    if (getConfig().getBoolean("developer.factory-reset", false)) {
+    if (getConfig().getStringList("developer.flags").contains("FORCE_FACTORY_NEW_ON_BOOT")) {
       handleFactoryReset();
 
       saveDefaultConfig();
@@ -92,9 +91,19 @@ public class StaffToolsPlugin extends JavaPlugin {
   }
 
   private void handleFactoryReset() {
-    saveDefaultConfig();
-    reloadConfig();
-    developerOptions.loadOptions(getConfig(), getLogger());
+    Path dataFolder = getDataFolder().toPath();
+
+    try {
+      Files.deleteIfExists(dataFolder.resolve("config.yml"));
+
+      Files.deleteIfExists(dataFolder.resolve("stafftools.db"));
+      Files.deleteIfExists(dataFolder.resolve("stafftools.db-wal"));
+      Files.deleteIfExists(dataFolder.resolve("stafftools.db-shm"));
+
+      getLogger().warning("Factory reset completed.");
+    } catch (IOException e) {
+      getLogger().severe("Failed to perform factory reset: " + e.getMessage());
+    }
   }
 
   @Override
