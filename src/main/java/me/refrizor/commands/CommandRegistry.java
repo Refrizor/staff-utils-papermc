@@ -23,7 +23,7 @@ public class CommandRegistry {
     registerIfEnabled(commands, "fly", "fly", new CommandFly(plugin));
 
     // Brigadier commands
-    registerIfEnabled(commands, "timeutils", CommandTimeUtils.createCommand("timeutils"));
+    registerIfEnabled(commands, "timeutils", new CommandTimeUtils().createCommand());
     registerIfEnabled(
         commands,
         "staffutils",
@@ -31,18 +31,18 @@ public class CommandRegistry {
                 diContainer.getDatabaseManager(),
                 diContainer.getStaffPlayerService(),
                 diContainer.getAuditLogRepository())
-            .createCommand("staffutils"));
+            .createCommand());
     registerIfEnabled(
         commands,
         "staff",
-        new CommandStaff(plugin, diContainer.getStaffPlayerService()).createCommand("staff"));
+        new CommandStaff(plugin, diContainer.getStaffPlayerService()).createCommand());
   }
 
   /*
   Register commands if enabled in configuration.
    */
   private void registerIfEnabled(
-      Commands registrar, String configName, LiteralCommandNode<CommandSourceStack> command) {
+      Commands registrar, String configName, final LiteralCommandNode<CommandSourceStack> command) {
     if (!plugin.getConfig().getBoolean("commands." + configName + ".enabled", true)) {
       return;
     }
