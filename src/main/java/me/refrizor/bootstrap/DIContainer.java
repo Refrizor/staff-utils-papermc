@@ -1,4 +1,4 @@
-package me.refrizor;
+package me.refrizor.bootstrap;
 
 import me.refrizor.db.DatabaseManager;
 import me.refrizor.db.audit.AuditLogRepository;

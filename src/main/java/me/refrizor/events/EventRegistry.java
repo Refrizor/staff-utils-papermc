@@ -1,8 +1,10 @@
-package me.refrizor;
+package me.refrizor.events;
 
 /*
 TODO: To be be implemented./
  */
+
+import me.refrizor.StaffToolsPlugin;
 
 public class EventRegistry {
   @SuppressWarnings("unused")
