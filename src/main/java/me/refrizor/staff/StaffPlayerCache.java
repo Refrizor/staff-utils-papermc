@@ -21,7 +21,7 @@ public class StaffPlayerCache implements SimpleCache<StaffPlayer, UUID> {
 
   @Override
   public void put(StaffPlayer player) {
-    cache.put(player.getMojangId(), player);
+    cache.put(player.mojangId(), player);
   }
 
   @Override
