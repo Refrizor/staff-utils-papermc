@@ -80,29 +80,30 @@ public class CommandStaffUtils extends AbstractBrigadierCommand {
                     })
                 .requires(
                     sourceStack -> sourceStack.getSender().hasPermission("stafftools.db.test")))
-        .then(Commands.literal("logs"))
-        .executes(
-            ctx -> {
-              CommandSender sender = ctx.getSource().getSender();
+        .then(
+            Commands.literal("logs")
+                .executes(
+                    ctx -> {
+                      CommandSender sender = ctx.getSource().getSender();
 
-              this.auditLogRepository
-                  .getAuditLogs()
-                  .whenComplete(
-                      (auditEntries, throwable) -> {
-                        if (auditEntries == null || auditEntries.isEmpty()) {
-                          sender.sendMessage(Component.text("No audit logs recorded yet."));
-                          return;
-                        }
-                        buildAuditLogs(auditEntries)
-                            .whenComplete(
-                                (component, throwable1) -> {
-                                  if (throwable1 != null) {
-                                    sender.sendMessage(component);
-                                  }
-                                });
-                      });
-              return 1;
-            })
+                      this.auditLogRepository
+                          .getAuditLogs()
+                          .whenComplete(
+                              (auditEntries, throwable) -> {
+                                if (auditEntries == null || auditEntries.isEmpty()) {
+                                  sender.sendMessage(Component.text("No audit logs recorded yet."));
+                                  return;
+                                }
+                                buildAuditLogs(auditEntries)
+                                    .whenComplete(
+                                        (component, throwable1) -> {
+                                          if (throwable1 != null) {
+                                            sender.sendMessage(component);
+                                          }
+                                        });
+                              });
+                      return 1;
+                    }))
         .build();
   }
 
