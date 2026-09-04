@@ -1,13 +1,11 @@
-package me.refrizor;
+package me.refrizor.commands;
 
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
-import me.refrizor.commands.CommandFly;
-import me.refrizor.commands.CommandStaff;
-import me.refrizor.commands.CommandStaffUtils;
-import me.refrizor.commands.CommandTimeUtils;
+import me.refrizor.bootstrap.DIContainer;
+import me.refrizor.StaffToolsPlugin;
 
 public class CommandRegistry {
   private final StaffToolsPlugin plugin;

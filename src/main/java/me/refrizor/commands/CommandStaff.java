@@ -17,7 +17,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CommandStaff {
+public class CommandStaff extends AbstractBrigadierCommand {
   private static final List<HelpItem> helpItems =
       List.of(
           new HelpItem("help", "Displays the help menu."),
@@ -28,12 +28,14 @@ public class CommandStaff {
   private final StaffPlayerService service;
 
   public CommandStaff(StaffToolsPlugin plugin, StaffPlayerService service) {
+    super("staff");
     this.plugin = plugin;
     this.service = service;
   }
 
-  public LiteralCommandNode<CommandSourceStack> createCommand(final String commandName) {
-    return Commands.literal(commandName)
+  @Override
+  public LiteralCommandNode<CommandSourceStack> createCommand() {
+    return Commands.literal(this.getCommandName())
         .executes(
             ctx -> {
               new HelpMenuBuilder("Staff Help", helpItems).buildHelpMenu().send(ctx.getSource());
@@ -77,12 +79,14 @@ public class CommandStaff {
   private Component buildStaffList(List<StaffPlayer> staffPlayers) {
     List<Component> components = new ArrayList<>();
     for (StaffPlayer staffPlayer : staffPlayers) {
-      String createdAt = UnixUtils.formatUnixTimestamp(staffPlayer.getAddedAtMs(), UnixUtils.TimeFormatKind.MONTH_DAY_YEAR_HOUR_MINUTE);
+      String createdAt =
+          UnixUtils.formatUnixTimestamp(
+              staffPlayer.addedAtMs(), UnixUtils.TimeFormatKind.MONTH_DAY_YEAR_HOUR_MINUTE);
       components.add(
           Component.text(
               String.format(
                   "%s - Role: %s - Added on: %s",
-                  staffPlayer.getMojangUsername(), staffPlayer.getRole(), createdAt)));
+                  staffPlayer.mojangUsername(), staffPlayer.role(), createdAt)));
     }
     return Component.newline()
         .append(Component.text("Staff List", NamedTextColor.GRAY, TextDecoration.UNDERLINED))

@@ -23,7 +23,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static me.refrizor.db.DatabaseManager.CONNECTION_ESTABLISHED_TEXT;
 
-public class CommandStaffUtils {
+public class CommandStaffUtils extends AbstractBrigadierCommand {
   private final DatabaseManager databaseManager;
   private final StaffPlayerService staffPlayerService;
   private final AuditLogRepository auditLogRepository;
@@ -32,13 +32,15 @@ public class CommandStaffUtils {
       DatabaseManager databaseManager,
       StaffPlayerService staffPlayerService,
       AuditLogRepository auditLogRepository) {
+    super("staffutils");
     this.databaseManager = databaseManager;
     this.staffPlayerService = staffPlayerService;
     this.auditLogRepository = auditLogRepository;
   }
 
-  public LiteralCommandNode<CommandSourceStack> createCommand(final String commandName) {
-    return Commands.literal(commandName)
+  @Override
+  public LiteralCommandNode<CommandSourceStack> createCommand() {
+    return Commands.literal(this.getCommandName())
         .executes(
             ctx -> {
               HelpMenuBuilder menuBuilder =
@@ -115,7 +117,7 @@ public class CommandStaffUtils {
                             staffPlayer ->
                                 Component.text(
                                     staffPlayer
-                                        .map(StaffPlayer::getMojangUsername)
+                                        .map(StaffPlayer::mojangUsername)
                                         .orElse("Unknown Player"))))
             .toList();
 

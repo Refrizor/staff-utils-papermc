@@ -6,13 +6,14 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import me.refrizor.help.HelpItem;
 import me.refrizor.help.HelpMenuBuilder;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.List;
 
-public class CommandTimeUtils {
+public class CommandTimeUtils extends AbstractBrigadierCommand {
   private static final ZoneId utcZone = ZoneOffset.UTC;
   private static final List<HelpItem> helpItems =
       List.of(
@@ -20,8 +21,17 @@ public class CommandTimeUtils {
           new HelpItem("now", "Displays the current time in UTC."),
           new HelpItem("now <timezone>", "Displays the current time in the specified timezone."));
 
-  public static LiteralCommandNode<CommandSourceStack> createCommand(final String commandName) {
-    return Commands.literal(commandName)
+  public CommandTimeUtils() {
+    super("timeutils");
+  }
+
+  private static ZonedDateTime getDateTimeNow(ZoneId zoneId) {
+    return ZonedDateTime.now(zoneId);
+  }
+
+  @Override
+  public LiteralCommandNode<CommandSourceStack> createCommand() {
+    return Commands.literal(this.getCommandName())
         .executes(
             ctx -> {
               new HelpMenuBuilder("Time Utils Help", helpItems)
@@ -52,9 +62,5 @@ public class CommandTimeUtils {
                               return 1;
                             })))
         .build();
-  }
-
-  private static ZonedDateTime getDateTimeNow(ZoneId zoneId) {
-    return ZonedDateTime.now(zoneId);
   }
 }

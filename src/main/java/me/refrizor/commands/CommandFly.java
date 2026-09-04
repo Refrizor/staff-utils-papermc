@@ -20,13 +20,12 @@ public class CommandFly implements BasicCommand {
 
     @Override
     public void execute(CommandSourceStack source, String[] strings) {
-        if(!(source.getSender() instanceof Player)){
+        if(!(source.getSender() instanceof Player player)){
             source.getSender().sendRichMessage("You must be a player to execute this command.");
             return;
         }
-        Player player = (Player) source.getSender();
 
-        if(!player.getAllowFlight()){
+      if(!player.getAllowFlight()){
             player.setAllowFlight(true);
             player.sendMessage(Component.text("Flight has been enabled."));
         }else{
