@@ -8,7 +8,7 @@ import me.refrizor.help.HelpItem;
 import me.refrizor.help.HelpMenuBuilder;
 import me.refrizor.staff.StaffPlayer;
 import me.refrizor.staff.StaffPlayerService;
-import me.refrizor.utils.UnixUtils;
+import me.refrizor.utils.TimeFormatter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -80,8 +80,8 @@ public class CommandStaff extends AbstractBrigadierCommand {
     List<Component> components = new ArrayList<>();
     for (StaffPlayer staffPlayer : staffPlayers) {
       String createdAt =
-          UnixUtils.formatUnixTimestamp(
-              staffPlayer.addedAtMs(), UnixUtils.TimeFormatKind.MONTH_DAY_YEAR_HOUR_MINUTE);
+          TimeFormatter.formatUnixTimestamp(
+              staffPlayer.addedAtMs(), TimeFormatter.MONTH_DAY_YEAR_TIME);
       components.add(
           Component.text(
               String.format(

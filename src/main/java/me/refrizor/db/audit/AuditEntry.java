@@ -12,9 +12,9 @@ public class AuditEntry {
   private final String result;
   private final String reason;
   private final String metadata;
-  private final long createdAtMs;
+  private final String createdAtMs;
 
-  public AuditEntry(UUID id, UUID subjectActorId, String action, @Nullable String worldName, String result, @Nullable String reason, @Nullable String metadata, long createdAtMs) {
+  public AuditEntry(UUID id, UUID subjectActorId, String action, @Nullable String worldName, String result, @Nullable String reason, @Nullable String metadata, String createdAtMs) {
     this.id = id;
     this.subjectActorId = subjectActorId;
     this.action = action;
@@ -53,7 +53,7 @@ public class AuditEntry {
     return metadata;
   }
 
-  public long getCreatedAtMs() {
+  public String getCreatedAtMs() {
     return createdAtMs;
   }
 }

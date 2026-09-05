@@ -14,6 +14,6 @@ public class AuditLogMapper {
         rs.getString("result"),
         rs.getString("reason"),
         rs.getString("metadata"),
-        Long.getLong(rs.getString("createdAtMs")));
+        rs.getString("createdAtMs"));
   }
 }

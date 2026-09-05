@@ -28,7 +28,8 @@ public class CommandRegistry {
         new CommandStaffUtils(
                 diContainer.getDatabaseManager(),
                 diContainer.getStaffPlayerService(),
-                diContainer.getAuditLogRepository())
+                diContainer.getAuditLogRepository(),
+                plugin.getLogger())
             .createCommand());
     registerIfEnabled(
         commands,

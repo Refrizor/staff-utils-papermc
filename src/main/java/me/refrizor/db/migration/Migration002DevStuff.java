@@ -17,26 +17,51 @@ public class Migration002DevStuff implements Migration {
 
   @Override
   public void apply(Connection connection) throws SQLException {
-    try (PreparedStatement statement =
-        connection.prepareStatement(
-            """
-              INSERT INTO staff_players (
-                mojang_id,
-                mojang_username,
-                role,
-                added_at_ms,
-                added_by_mojang_id
-              )
-              VALUES (?, ?, ?, ?, ?);
-              """)) {
+    final UUID refrizorId = UUID.randomUUID();
 
-      statement.setString(1, UUID.randomUUID().toString());
-      statement.setString(2, "Test");
-      statement.setString(3, "admin");
-      statement.setLong(4, System.currentTimeMillis());
-      statement.setNull(5, Types.VARCHAR);
+    try (PreparedStatement staffStatement =
+            connection.prepareStatement(
+                """
+          INSERT INTO staff_players (
+            mojang_id,
+            mojang_username,
+            role,
+            added_at_ms,
+            added_by_mojang_id
+          ) VALUES (?, ?, ?, ?, ?)
+          """);
+        PreparedStatement auditStatement =
+            connection.prepareStatement(
+                """
+          INSERT INTO audit_logs (
+            id,
+            subjectActorId,
+            action,
+            worldName,
+            result,
+            reason,
+            metadata,
+            createdAtMs
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          """)) {
+      staffStatement.setString(1, refrizorId.toString());
+      staffStatement.setString(2, "Test");
+      staffStatement.setString(3, "admin");
+      staffStatement.setLong(4, System.currentTimeMillis());
+      staffStatement.setNull(5, Types.VARCHAR);
 
-      statement.executeUpdate();
+      staffStatement.executeUpdate();
+
+      auditStatement.setString(1, UUID.randomUUID().toString());
+      auditStatement.setString(2, refrizorId.toString());
+      auditStatement.setString(3, "/fly");
+      auditStatement.setString(4, "world");
+      auditStatement.setString(5, "allow");
+      auditStatement.setString(6, null);
+      auditStatement.setString(7, null);
+      auditStatement.setString(8, String.valueOf(System.currentTimeMillis()));
+
+      auditStatement.executeUpdate();
     }
   }
 }

@@ -10,32 +10,38 @@ import me.refrizor.help.HelpItem;
 import me.refrizor.help.HelpMenuBuilder;
 import me.refrizor.staff.StaffPlayer;
 import me.refrizor.staff.StaffPlayerService;
+import me.refrizor.utils.TimeFormatter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-
-import static me.refrizor.db.DatabaseManager.CONNECTION_ESTABLISHED_TEXT;
+import java.util.logging.Logger;
 
 public class CommandStaffUtils extends AbstractBrigadierCommand {
+  private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
   private final DatabaseManager databaseManager;
   private final StaffPlayerService staffPlayerService;
   private final AuditLogRepository auditLogRepository;
+  private final Logger logger;
 
   public CommandStaffUtils(
       DatabaseManager databaseManager,
       StaffPlayerService staffPlayerService,
-      AuditLogRepository auditLogRepository) {
+      AuditLogRepository auditLogRepository,
+      Logger logger) {
     super("staffutils");
     this.databaseManager = databaseManager;
     this.staffPlayerService = staffPlayerService;
     this.auditLogRepository = auditLogRepository;
+    this.logger = logger;
   }
 
   @Override
@@ -61,7 +67,7 @@ public class CommandStaffUtils extends AbstractBrigadierCommand {
                             Component.text(
                                 "%s %s (%s)"
                                     .formatted(
-                                        CONNECTION_ESTABLISHED_TEXT,
+                                        DatabaseManager.CONNECTION_ESTABLISHED_TEXT,
                                         connection.getMetaData().getDriverName(),
                                         connection.getMetaData().getDriverVersion()),
                                 NamedTextColor.GREEN);
@@ -72,7 +78,7 @@ public class CommandStaffUtils extends AbstractBrigadierCommand {
                         Component failComp =
                             Component.text(
                                 "%s Error: %s"
-                                    .formatted(CONNECTION_ESTABLISHED_TEXT, e.getMessage()),
+                                    .formatted(DatabaseManager.CONNECTION_FAILED_TEXT, e.getMessage()),
                                 NamedTextColor.RED);
                         ctx.getSource().getSender().sendMessage(failComp);
                         throw new RuntimeException(e);
@@ -89,18 +95,25 @@ public class CommandStaffUtils extends AbstractBrigadierCommand {
                       this.auditLogRepository
                           .getAuditLogs()
                           .whenComplete(
-                              (auditEntries, throwable) -> {
-                                if (auditEntries == null || auditEntries.isEmpty()) {
+                              (auditEntries, _) -> {
+                                if (auditEntries.isEmpty()) {
                                   sender.sendMessage(Component.text("No audit logs recorded yet."));
                                   return;
                                 }
                                 buildAuditLogs(auditEntries)
                                     .whenComplete(
-                                        (component, throwable1) -> {
-                                          if (throwable1 != null) {
-                                            sender.sendMessage(component);
-                                          }
+                                        (component, _) -> {
+                                          sender.sendMessage(component);
                                         });
+                              })
+                          .exceptionally(
+                              throwable -> {
+                                sender.sendMessage(
+                                    Component.text(
+                                        "Error on retrieving logs: " + throwable.getMessage(),
+                                        NamedTextColor.RED));
+                                throwable.printStackTrace();
+                                return null;
                               });
                       return 1;
                     }))
@@ -108,36 +121,68 @@ public class CommandStaffUtils extends AbstractBrigadierCommand {
   }
 
   private CompletableFuture<Component> buildAuditLogs(List<AuditEntry> auditEntries) {
-    List<CompletableFuture<TextComponent>> entryComponents =
-        auditEntries.stream()
-            .map(
-                entry ->
-                    staffPlayerService
-                        .getStaffPlayer(entry.getSubjectActorId())
-                        .thenApply(
-                            staffPlayer ->
-                                Component.text(
-                                    staffPlayer
-                                        .map(StaffPlayer::mojangUsername)
-                                        .orElse("Unknown Player"))))
-            .toList();
+    List<CompletableFuture<Component>> resolvedEntries =
+        auditEntries.stream().map(this::buildAuditLogEntry).toList();
 
-    CompletableFuture<Void> all =
-        CompletableFuture.allOf(entryComponents.toArray(CompletableFuture[]::new));
+    return CompletableFuture.allOf(resolvedEntries.toArray(CompletableFuture[]::new))
+        .thenApply(
+            ignored -> {
+              TextComponent.Builder component = Component.text();
 
-    return all.thenApply(
-        ignored -> {
-          Component component =
-              Component.newline()
+              component
                   .append(
-                      Component.text("Audit Logs", NamedTextColor.AQUA, TextDecoration.UNDERLINED)
-                          .appendNewline());
+                      MINI_MESSAGE.deserialize("<aqua><underlined>Audit Logs</underlined></aqua>"))
+                  .appendNewline();
 
-          for (CompletableFuture<TextComponent> entryComponent : entryComponents) {
-            component = component.append(entryComponent.join()).appendNewline();
-          }
+              for (CompletableFuture<Component> resolvedEntry : resolvedEntries) {
+                component.append(resolvedEntry.join()).appendNewline();
+              }
 
-          return component;
-        });
+              return component.build();
+            });
+  }
+
+  private CompletableFuture<Component> buildAuditLogEntry(AuditEntry entry) {
+    return staffPlayerService
+        .getStaffPlayer(entry.getSubjectActorId())
+        .thenApply(
+            staffPlayer -> {
+              String username =
+                  staffPlayer.map(StaffPlayer::mojangUsername).orElse("Unknown Player");
+
+              long timestamp = Long.parseLong(entry.getCreatedAtMs());
+
+              Component tooltip =
+                  MINI_MESSAGE.deserialize(
+                      """
+              <gray>ID:</gray> <white><id></white>
+              <gray>Action:</gray> <white><action></white>
+              <gray>Result:</gray> <white><result></white>
+              <gray>World:</gray> <white><world></white>
+              <gray>Reason:</gray> <white><reason></white>
+              <gray>Metadata:</gray> <white><metadata></white>
+              """,
+                      Placeholder.unparsed("id", entry.getId().toString()),
+                      Placeholder.unparsed("action", entry.getAction()),
+                      Placeholder.unparsed("result", entry.getResult()),
+                      Placeholder.unparsed(
+                          "world", entry.getWorldName() != null ? entry.getWorldName() : "N/A"),
+                      Placeholder.unparsed(
+                          "reason", entry.getReason() != null ? entry.getReason() : "N/A"),
+                      Placeholder.unparsed(
+                          "metadata", entry.getMetadata() != null ? entry.getMetadata() : "N/A"));
+
+              return MINI_MESSAGE
+                  .deserialize(
+                      "<gray>[<date>] [<time>]</gray> <white><username></white>: <action>",
+                      Placeholder.unparsed(
+                          "date",
+                          TimeFormatter.formatUnixTimestamp(timestamp, TimeFormatter.ISO_DATE)),
+                      Placeholder.unparsed(
+                          "time", TimeFormatter.formatUnixTimestamp(timestamp, TimeFormatter.TIME)),
+                      Placeholder.unparsed("username", username),
+                      Placeholder.unparsed("action", entry.getAction()))
+                  .hoverEvent(HoverEvent.showText(tooltip));
+            });
   }
 }
