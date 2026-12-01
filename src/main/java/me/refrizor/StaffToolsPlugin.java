@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.util.UUID;
 
 public class StaffToolsPlugin extends JavaPlugin {
   private final DeveloperOptions developerOptions = new DeveloperOptions();
@@ -43,6 +44,7 @@ public class StaffToolsPlugin extends JavaPlugin {
     getOrCreateDataFolder();
     saveDefaultConfig();
 
+    // Factory reset logic from sufficient flag
     if (getConfig().getStringList("developer.flags").contains("FORCE_FACTORY_NEW_ON_BOOT")) {
       handleFactoryReset();
 
@@ -62,6 +64,7 @@ public class StaffToolsPlugin extends JavaPlugin {
         new DatabaseManager(getOrCreateDataFolder().resolve("stafftools.db"), getLogger());
     migrator = new DatabaseMigrator(databaseManager, getLogger());
 
+    // DI
     try {
       databaseManager.initialize();
       migrator.migrate();
@@ -72,18 +75,14 @@ public class StaffToolsPlugin extends JavaPlugin {
               new StaffPlayerService(
                   new StaffPlayerRepository(databaseManager), new StaffPlayerCache()),
               new AuditLogRepository(databaseManager),
-              new VanishService(new VanishedPlayerRepository(databaseManager), playerId -> {
-                if (isEnabled()) {
-                  getServer().getScheduler().runTask(this, () -> {
-                    var player = getServer().getPlayer(playerId);
-                    if (player != null) vanishVisibility.refresh(player);
-                  });
-                }
-              }), messages);
+              new VanishService(
+                  new VanishedPlayerRepository(databaseManager), this::refreshVanishVisibility),
+              messages);
     } catch (SQLException e) {
       throw new RuntimeException("Database initialization or migrations failed", e);
     }
 
+    // Commands & events
     commandRegistry = new CommandRegistry(this, diContainer);
     getLifecycleManager()
         .registerEventHandler(
@@ -135,5 +134,19 @@ public class StaffToolsPlugin extends JavaPlugin {
     if (databaseManager != null) databaseManager.close();
     if (vanishVisibility != null) vanishVisibility.restoreAll();
     super.onDisable();
+  }
+
+  // Refresh vanish visibility on main thread
+  private void refreshVanishVisibility(UUID playerId) {
+    if (isEnabled()) {
+      getServer()
+          .getScheduler()
+          .runTask(
+              this,
+              () -> {
+                var player = getServer().getPlayer(playerId);
+                if (player != null) vanishVisibility.refresh(player);
+              });
+    }
   }
 }
