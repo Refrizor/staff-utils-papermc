@@ -16,6 +16,7 @@ import me.refrizor.player.StaffPlayerRepository;
 import me.refrizor.player.StaffPlayerService;
 import me.refrizor.vanish.VanishedPlayerRepository;
 import me.refrizor.vanish.VanishService;
+import me.refrizor.vanish.VanishVisibility;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -33,6 +34,7 @@ public class StaffToolsPlugin extends JavaPlugin {
 
   private DatabaseMigrator migrator;
   private DatabaseManager databaseManager;
+  private VanishVisibility vanishVisibility;
 
   @Override
   public void onEnable() {
@@ -70,7 +72,14 @@ public class StaffToolsPlugin extends JavaPlugin {
               new StaffPlayerService(
                   new StaffPlayerRepository(databaseManager), new StaffPlayerCache()),
               new AuditLogRepository(databaseManager),
-              new VanishService(new VanishedPlayerRepository(databaseManager)), messages);
+              new VanishService(new VanishedPlayerRepository(databaseManager), playerId -> {
+                if (isEnabled()) {
+                  getServer().getScheduler().runTask(this, () -> {
+                    var player = getServer().getPlayer(playerId);
+                    if (player != null) vanishVisibility.refresh(player);
+                  });
+                }
+              }), messages);
     } catch (SQLException e) {
       throw new RuntimeException("Database initialization or migrations failed", e);
     }
@@ -81,6 +90,9 @@ public class StaffToolsPlugin extends JavaPlugin {
             LifecycleEvents.COMMANDS, event -> commandRegistry.registerCommands(event.registrar()));
 
     eventRegistry = new EventRegistry(this);
+    vanishVisibility = new VanishVisibility(this, diContainer.getVanishService());
+    getServer().getPluginManager().registerEvents(vanishVisibility, this);
+    vanishVisibility.refreshAll();
   }
 
   private Path getOrCreateDataFolder() {
@@ -121,6 +133,7 @@ public class StaffToolsPlugin extends JavaPlugin {
   @Override
   public void onDisable() {
     if (databaseManager != null) databaseManager.close();
+    if (vanishVisibility != null) vanishVisibility.restoreAll();
     super.onDisable();
   }
 }

@@ -13,9 +13,7 @@ import org.bukkit.entity.Player;
 import java.util.UUID;
 import java.util.logging.Level;
 
-/**
- * State-only command. Visibility is intentionally deferred to the NMS integration, which TODO lol
- */
+/** Toggles persistent vanish state; the service notifies the visibility listener. */
 public final class CommandVanish implements BasicCommand {
   private final StaffToolsPlugin plugin;
   private final VanishService service;

@@ -9,6 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.function.Consumer;
 
 /**
  * Owns persistent vanish state.
@@ -16,11 +17,18 @@ import java.util.concurrent.RejectedExecutionException;
  */
 public final class VanishService {
   private final VanishedPlayerRepository repository;
+  private final Consumer<UUID> stateChanged;
   private final ConcurrentHashMap<UUID, VanishedPlayerRecord> vanishedPlayers =
       new ConcurrentHashMap<>();
   /** Load all state after migrations, before publishing this service to commands or listeners. */
   public VanishService(VanishedPlayerRepository repository) throws SQLException {
+    this(repository, playerId -> {});
+  }
+
+  public VanishService(VanishedPlayerRepository repository, Consumer<UUID> stateChanged)
+      throws SQLException {
     this.repository = Objects.requireNonNull(repository);
+    this.stateChanged = Objects.requireNonNull(stateChanged);
     for (VanishedPlayerRecord record : repository.findAll()) {
       vanishedPlayers.put(record.playerId(), record);
     }
@@ -78,6 +86,7 @@ public final class VanishService {
         return Transition.NOT_REGISTERED;
       }
       vanishedPlayers.put(playerId, record);
+      stateChanged.accept(playerId);
       return Transition.VANISHED;
     }
 
@@ -86,6 +95,7 @@ public final class VanishService {
     }
     repository.delete(playerId);
     vanishedPlayers.remove(playerId);
+    stateChanged.accept(playerId);
     return Transition.UNVANISHED;
   }
 
