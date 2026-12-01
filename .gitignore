@@ -46,3 +46,7 @@ bin/
 
 ### Other ###
 *.gz
+
+### Development server stuff ####
+
+dev-server/
