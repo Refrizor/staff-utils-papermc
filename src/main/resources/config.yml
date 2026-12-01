@@ -10,3 +10,6 @@ commands:
     enabled: true
   fly:
     enabled: true
+  vanish:
+    # State-only until NMS visibility is implemented.
+    enabled: false

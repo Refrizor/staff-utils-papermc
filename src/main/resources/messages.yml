@@ -1,0 +1,26 @@
+prefix:
+  tag: "<dark_gray>[<aqua>Staff</aqua>]</dark_gray>"
+
+  # Controls when the prefix is automatically prepended to messages.
+  # all        - All messages, including errors.
+  # successful - Only successful command responses.
+  # none       - Never automatically prepend the prefix.
+  #
+  # The <prefix> tag can still be used manually in any message,
+  # regardless of this setting.
+  visibility: all
+
+common:
+  no-permission: "<red>You do not have permission.</red>"
+  player-only: "<red>You must be a player to execute this command.</red>"
+  internal-error: "<red>An unexpected error occurred.</red>"
+commands:
+  flight:
+    enabled: "<green>Flight has been enabled.</green>"
+    disabled: "<yellow>Flight has been disabled.</yellow>"
+  vanish:
+    enabled: "<yellow>Vanish state enabled. Visibility integration is not implemented yet.</yellow>"
+    disabled: "<green>Vanish state disabled.</green>"
+    not-registered: "<red>You must be registered as a staff player to enable vanish.</red>"
+    usage: "<red>Usage: /vanish</red>"
+    error: "<red>Unable to change vanish state right now.</red>"

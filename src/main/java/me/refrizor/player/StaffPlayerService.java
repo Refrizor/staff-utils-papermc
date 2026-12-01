@@ -1,4 +1,4 @@
-package me.refrizor.staff;
+package me.refrizor.player;
 
 import java.util.List;
 import java.util.Optional;

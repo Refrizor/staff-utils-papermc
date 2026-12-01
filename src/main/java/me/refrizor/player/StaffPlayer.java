@@ -1,4 +1,4 @@
-package me.refrizor.staff;
+package me.refrizor.player;
 
 import org.jspecify.annotations.Nullable;
 

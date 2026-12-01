@@ -9,9 +9,13 @@ import me.refrizor.db.DatabaseMigrator;
 import me.refrizor.developer.DeveloperFlag;
 import me.refrizor.developer.DeveloperOptions;
 import me.refrizor.events.EventRegistry;
-import me.refrizor.staff.StaffPlayerCache;
-import me.refrizor.staff.StaffPlayerRepository;
-import me.refrizor.staff.StaffPlayerService;
+import me.refrizor.messages.MessageService;
+import org.bukkit.configuration.InvalidConfigurationException;
+import me.refrizor.player.StaffPlayerCache;
+import me.refrizor.player.StaffPlayerRepository;
+import me.refrizor.player.StaffPlayerService;
+import me.refrizor.vanish.VanishedPlayerRepository;
+import me.refrizor.vanish.VanishService;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -44,17 +48,32 @@ public class StaffToolsPlugin extends JavaPlugin {
       reloadConfig();
     }
 
+    MessageService messages;
+    try {
+      messages = new MessageService(getOrCreateDataFolder().resolve("messages.yml"), getLogger());
+    } catch (IOException | InvalidConfigurationException e) {
+      throw new IllegalStateException("Unable to load messages.yml", e);
+    }
+
     developerOptions.loadOptions(getConfig(), getLogger());
     databaseManager =
         new DatabaseManager(getOrCreateDataFolder().resolve("stafftools.db"), getLogger());
     migrator = new DatabaseMigrator(databaseManager, getLogger());
 
-    diContainer =
-        new DIContainer(
-            databaseManager,
-            new StaffPlayerService(
-                new StaffPlayerRepository(databaseManager), new StaffPlayerCache()),
-            new AuditLogRepository(databaseManager));
+    try {
+      databaseManager.initialize();
+      migrator.migrate();
+
+      diContainer =
+          new DIContainer(
+              databaseManager,
+              new StaffPlayerService(
+                  new StaffPlayerRepository(databaseManager), new StaffPlayerCache()),
+              new AuditLogRepository(databaseManager),
+              new VanishService(new VanishedPlayerRepository(databaseManager)), messages);
+    } catch (SQLException e) {
+      throw new RuntimeException("Database initialization or migrations failed", e);
+    }
 
     commandRegistry = new CommandRegistry(this, diContainer);
     getLifecycleManager()
@@ -62,13 +81,6 @@ public class StaffToolsPlugin extends JavaPlugin {
             LifecycleEvents.COMMANDS, event -> commandRegistry.registerCommands(event.registrar()));
 
     eventRegistry = new EventRegistry(this);
-
-    try {
-      databaseManager.initialize();
-      migrator.migrate();
-    } catch (SQLException e) {
-      throw new RuntimeException("Database initialization or migrations failed", e);
-    }
   }
 
   private Path getOrCreateDataFolder() {

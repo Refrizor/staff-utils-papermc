@@ -12,7 +12,7 @@
 ## Future plans
 
 * Finish time utils
-* Add vanish command
+* Implement NMS visibility for vanish
 * Add completion-aware auditing for asynchronous staff actions
 * Add fake disconnect command with presets to choose from
 
@@ -46,11 +46,59 @@ staff or audit entries. Existing installations should remove
 `FORCE_FACTORY_NEW_ON_BOOT` from their saved `developer.flags` to retain their data.
 Existing historical sample entries are preserved.
 
+## Vanish state (NMS integration pending)
+
+The `me.refrizor.vanish` feature owns `VanishedPlayerRecord`, its mapper and
+repository, `VanishService`, and `CommandVanish`. Staff identity remains in
+`me.refrizor.player`; the initial migration already provides the
+`vanished_players` table, so no schema change is needed.
+
+Vanish state is loaded before command registration. Reads (`isVanished`,
+`find`, `getVanishedPlayers`) are in-memory and thread-safe. Mutations
+(`toggle`, `vanish`, `unvanish`, `setFlags`) are asynchronous, serialized
+on the existing database executor, and publish state only after successful SQL
+writes. A record exists only while vanish is enabled; its timestamp and
+64-bit flags persist across restarts. Flag meanings are reserved for the NMS
+integration.
+
+To test the state-only command, set `commands.vanish.enabled: true` in
+config.yml, restart the plugin, and use `/vanish` as a registered staff player
+with `stafftools.vanish` (operator by default). Enabling vanish requires an
+existing `staff_players` row, matching the schema's foreign-key intent.
+Staff registration commands are not implemented yet. Unvanish does not require
+a fresh membership check. The repository checks membership at insertion even
+though the existing SQLite connection configuration does not enable foreign
+keys globally. Future staff removal must coordinate with the vanish service
+to clear persistent and cached state.
+
+The command is disabled by default and does not hide any player, intercept
+packets, change entity tracking, or suppress join/quit messages. A separate
+`vanish state` audit records asynchronous success, failure, or denial; the
+ordinary `vanish` audit still records command dispatch. When integrating NMS,
+use the service's cached lookup for visibility decisions and apply visibility
+changes on the appropriate server thread after successful transitions.
+
+## Configurable messages
+
+`messages.yml` is created in the plugin data directory on first startup.
+Fly and vanish use a shared injected `MessageService` and typed `MessageKey`
+values. Missing keys fall back to the bundled YAML without rewriting existing
+customizations. Messages support Adventure MiniMessage and tag resolvers.
+
+`prefix.visibility` accepts `all`, `successful`, or `none`. Explicit
+`<prefix>` tags work in any mode and prevent automatic duplication.
+Success classification belongs to the message key, not its text.
+Restart the plugin to apply edits for now; the service supports reloading
+but no reload command is registered yet. Other commands and Paper-generated
+permission or parsing errors have not been migrated.
+
 ## Build
 
 Use JDK 26 and `./gradlew build` (`gradlew.bat build` on Windows). Tests cover SQLite
 persistence and command wrappers. The deployable JAR, including SQLite, is written
-to `build/libs/`; building does not copy it into a running server.
+to `build/libs/`. Both `jar` and `build` also copy the bundled JAR to
+`dev-server/plugins/StaffTools.jar`, replacing the previous deployment.
+The server is not automatically restarted or reloaded.
 
 ## Migration regression tests
 

@@ -9,6 +9,8 @@ prefix: StaffTools
 permissions:
   stafftools.fly:
     default: op
+  stafftools.vanish:
+    default: op
   stafftools.db.test:
     default: op
   stafftools.audit.view:

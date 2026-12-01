@@ -1,6 +1,6 @@
 package me.refrizor.cache;
 
-import me.refrizor.staff.StaffPlayerService;
+import me.refrizor.player.StaffPlayerService;
 
 public class WarmStaff implements WarmCache {
   private final StaffPlayerService staffPlayerService;

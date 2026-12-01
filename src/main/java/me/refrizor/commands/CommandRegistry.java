@@ -9,6 +9,7 @@ import me.refrizor.db.audit.CommandAuditor;
 import me.refrizor.db.audit.AuditRecorder;
 import me.refrizor.db.audit.AuditedBasicCommand;
 import me.refrizor.StaffToolsPlugin;
+import me.refrizor.vanish.CommandVanish;
 
 public class CommandRegistry {
   private final StaffToolsPlugin plugin;
@@ -23,7 +24,14 @@ public class CommandRegistry {
 
   public void registerCommands(Commands commands) {
     // Simple commands
-    registerIfEnabled(commands, "fly", "fly", new CommandFly());
+    registerIfEnabled(commands, "fly", "fly", new CommandFly(diContainer.getMessageService()));
+    // State-only until NMS visibility is implemented; opt-in even for existing configs.
+    if (plugin.getConfig().getBoolean("commands.vanish.enabled", false)) {
+      registerIfEnabled(
+          commands, "vanish", "vanish",
+          new CommandVanish(plugin, diContainer.getVanishService(),
+              new AuditRecorder(diContainer.getAuditLogRepository()), diContainer.getMessageService()));
+    }
 
     // Brigadier commands
     registerIfEnabled(commands, "timeutils", new CommandTimeUtils().createCommand());

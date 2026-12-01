@@ -1,4 +1,4 @@
-package me.refrizor.staff;
+package me.refrizor.player;
 
 import me.refrizor.db.DatabaseManager;
 
@@ -65,4 +65,6 @@ public class StaffPlayerRepository {
         },
         databaseManager.getExecutor());
   }
+
+
 }

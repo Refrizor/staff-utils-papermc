@@ -37,3 +37,19 @@ tasks.jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude("META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "module-info.class", "META-INF/versions/**/module-info.class")
 }
+
+val packagedJar = tasks.jar
+
+val deployDevServer by tasks.registering(Copy::class) {
+    group = "deployment"
+    description = "Copies the bundled plugin JAR into the local Paper dev server."
+
+    dependsOn(packagedJar)
+    from(packagedJar.flatMap { it.archiveFile })
+    into(layout.projectDirectory.dir("dev-server/plugins"))
+    rename { "StaffTools.jar" }
+}
+
+packagedJar.configure {
+    finalizedBy(deployDevServer)
+}

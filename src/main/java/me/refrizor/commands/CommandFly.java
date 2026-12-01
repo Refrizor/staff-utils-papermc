@@ -2,31 +2,32 @@ package me.refrizor.commands;
 
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import net.kyori.adventure.text.Component;
+import me.refrizor.messages.MessageKey;
+import me.refrizor.messages.MessageService;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 public class CommandFly implements BasicCommand {
+  private final MessageService messages;
 
+  public CommandFly(MessageService messages) {
+    this.messages = messages;
+  }
 
-    @Override
-    public @Nullable String permission() {
-        return "stafftools.fly";
+  @Override
+  public @Nullable String permission() {
+    return "stafftools.fly";
+  }
+
+  @Override
+  public void execute(CommandSourceStack source, String[] args) {
+    if (!(source.getSender() instanceof Player player)) {
+      messages.send(source.getSender(), MessageKey.PLAYER_ONLY);
+      throw new IllegalArgumentException("This command requires a player");
     }
 
-    @Override
-    public void execute(CommandSourceStack source, String[] strings) {
-        if(!(source.getSender() instanceof Player player)){
-            source.getSender().sendRichMessage("You must be a player to execute this command.");
-            throw new IllegalArgumentException("This command requires a player");
-        }
-
-      if(!player.getAllowFlight()){
-            player.setAllowFlight(true);
-            player.sendMessage(Component.text("Flight has been enabled."));
-        }else{
-            player.setAllowFlight(false);
-            player.sendMessage(Component.text("Flight has been disabled."));
-        }
-    }
+    boolean enabled = !player.getAllowFlight();
+    player.setAllowFlight(enabled);
+    messages.send(player, enabled ? MessageKey.FLIGHT_ENABLED : MessageKey.FLIGHT_DISABLED);
+  }
 }
