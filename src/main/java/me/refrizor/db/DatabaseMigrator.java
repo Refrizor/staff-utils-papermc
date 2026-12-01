@@ -1,6 +1,6 @@
-package me.refrizor.db.migration;
+package me.refrizor.db;
 
-import me.refrizor.db.DatabaseManager;
+import me.refrizor.db.migrations.InitialSchemaMigration;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -39,7 +39,7 @@ public class DatabaseMigrator {
 
         applyMigration(connection, migration);
         logger.info(
-            "Applied migration: " + migration.name() + " (version " + migration.version() + ")");
+            "Applied migrations: " + migration.name() + " (version " + migration.version() + ")");
       }
     }
   }

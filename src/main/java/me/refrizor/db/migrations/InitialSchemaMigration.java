@@ -1,4 +1,6 @@
-package me.refrizor.db.migration;
+package me.refrizor.db.migrations;
+
+import me.refrizor.db.Migration;
 
 import java.sql.Connection;
 import java.sql.SQLException;

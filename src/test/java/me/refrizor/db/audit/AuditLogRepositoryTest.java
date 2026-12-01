@@ -1,7 +1,7 @@
 package me.refrizor.db.audit;
 
 import me.refrizor.db.DatabaseManager;
-import me.refrizor.db.migration.DatabaseMigrator;
+import me.refrizor.db.DatabaseMigrator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;

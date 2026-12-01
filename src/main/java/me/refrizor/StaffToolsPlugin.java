@@ -5,7 +5,7 @@ import me.refrizor.bootstrap.DIContainer;
 import me.refrizor.commands.CommandRegistry;
 import me.refrizor.db.DatabaseManager;
 import me.refrizor.db.audit.AuditLogRepository;
-import me.refrizor.db.migration.DatabaseMigrator;
+import me.refrizor.db.DatabaseMigrator;
 import me.refrizor.developer.DeveloperFlag;
 import me.refrizor.developer.DeveloperOptions;
 import me.refrizor.events.EventRegistry;
@@ -67,7 +67,7 @@ public class StaffToolsPlugin extends JavaPlugin {
       databaseManager.initialize();
       migrator.migrate();
     } catch (SQLException e) {
-      throw new RuntimeException("Database initialization or migration failed", e);
+      throw new RuntimeException("Database initialization or migrations failed", e);
     }
   }
 
