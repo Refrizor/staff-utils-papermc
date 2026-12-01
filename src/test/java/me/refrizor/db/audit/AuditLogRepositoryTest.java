@@ -18,7 +18,6 @@ class AuditLogRepositoryTest {
       database.initialize();
       var migrator = new DatabaseMigrator(database, logger);
       migrator.migrate();
-      migrator.migrate();
       var repository = new AuditLogRepository(database);
       assertTrue(repository.getAuditLogs().join().isEmpty());
       var actor = UUID.randomUUID();
