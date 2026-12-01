@@ -11,7 +11,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Logger;
 
-public class DatabaseManager {
+public class DatabaseManager implements AutoCloseable {
   public static final String CONNECTION_ESTABLISHED_TEXT = "Database connection established.";
   public static final String CONNECTION_FAILED_TEXT = "Failed to establish database connection.";
   public static final String CONNECTION_META_DRIVER_TEXT = "Driver:";
@@ -38,12 +38,22 @@ public class DatabaseManager {
   }
 
   public void initialize() throws SQLException {
-    Connection connection = getConnection();
-    var metadata = connection.getMetaData();
-    if (!connection.isClosed()) {
-      logger.info(DbMessageHelper.getConnectionStatus(metadata));
-    } else {
-      logger.warning(CONNECTION_FAILED_TEXT);
+    try (Connection connection = getConnection()) {
+      logger.info(DbMessageHelper.getConnectionStatus(connection.getMetaData()));
+    }
+  }
+
+  @Override
+  public void close() {
+    executor.shutdown();
+    try {
+      if (!executor.awaitTermination(30, java.util.concurrent.TimeUnit.SECONDS)) {
+        logger.severe("Database tasks did not finish within 30 seconds during shutdown.");
+        executor.shutdownNow();
+      }
+    } catch (InterruptedException e) {
+      executor.shutdownNow();
+      Thread.currentThread().interrupt();
     }
   }
 

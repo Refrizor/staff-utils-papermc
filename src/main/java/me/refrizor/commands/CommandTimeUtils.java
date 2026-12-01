@@ -8,6 +8,9 @@ import me.refrizor.help.HelpItem;
 import me.refrizor.help.HelpMenuBuilder;
 
 import java.time.ZoneId;
+import java.time.DateTimeException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.LiteralMessage;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -52,7 +55,13 @@ public class CommandTimeUtils extends AbstractBrigadierCommand {
                         .executes(
                             ctx -> {
                               String input = StringArgumentType.getString(ctx, "timezone");
-                              ZoneId zone = ZoneId.of(input);
+                              ZoneId zone;
+                              try {
+                                zone = ZoneId.of(input);
+                              } catch (DateTimeException e) {
+                                throw new SimpleCommandExceptionType(
+                                    new LiteralMessage("Unknown timezone: " + input)).create();
+                              }
                               ZonedDateTime now = getDateTimeNow(zone);
 
                               ctx.getSource()

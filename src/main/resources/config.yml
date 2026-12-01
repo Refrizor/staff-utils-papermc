@@ -1,9 +1,5 @@
-hello: "world"
 developer:
-  flags:
-    - "FORCE_FACTORY_NEW_ON_BOOT"
-    - "VERBOSE_LOGS"
-# TODO remove this flag later; intended for these current dev builds
+  flags: []
 
 commands:
   timeutils:
@@ -11,4 +7,6 @@ commands:
   staffutils:
     enabled: true
   staff:
+    enabled: true
+  fly:
     enabled: true

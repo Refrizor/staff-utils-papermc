@@ -16,7 +16,7 @@ public class DatabaseMigrator {
   private final DatabaseManager databaseManager;
   private final Logger logger;
   private final List<Migration> migrations =
-      List.of(new InitialSchemaMigration(), new Migration002DevStuff());
+      List.of(new InitialSchemaMigration());
 
   public DatabaseMigrator(DatabaseManager databaseManager, Logger logger) {
     this.databaseManager = databaseManager;

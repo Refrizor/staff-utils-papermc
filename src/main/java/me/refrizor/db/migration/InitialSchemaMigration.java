@@ -19,37 +19,37 @@ public class InitialSchemaMigration implements Migration {
   @Override
   public void apply(Connection connection) throws SQLException {
     try (Statement statement = connection.createStatement()) {
-      statement.executeUpdate(
-          """
-
-            CREATE TABLE audit_logs (
-            id UUID PRIMARY KEY,
-            subjectActorId STRING NOT NULL,
-            action STRING NOT NULL,
-            worldName STRING NULL,
-            result  STRING NOT NULL,
-            reason  STRING NULL,
-            metadata  STRING NULL,
-            createdAtMs BIGINT NOT NULL
-          );
-
-          CREATE TABLE staff_players (
-            mojang_id UUID PRIMARY KEY,
-            mojang_username STRING NOT NULL,
-            role STRING NOT NULL,
-            added_at_ms BIGINT NOT NULL,
-            added_by_mojang_id UUID NULL
-          );
-          CREATE INDEX idx_staff_player_role ON staff_players (role);
-
-          CREATE TABLE staff_actions (
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              player_uuid TEXT NOT NULL,
-              action TEXT NOT NULL,
-              created_at INTEGER NOT NULL
-          );
-
-          """);
+      for (String sql : SCHEMA.split(";")) {
+        if (!sql.isBlank()) statement.executeUpdate(sql);
+      }
     }
   }
+
+  private static final String SCHEMA = """
+    CREATE TABLE audit_logs (
+      id TEXT PRIMARY KEY,
+      subjectActorId TEXT NOT NULL,
+      action TEXT NOT NULL,
+      worldName TEXT,
+      result TEXT NOT NULL,
+      reason TEXT,
+      metadata TEXT,
+      createdAtMs INTEGER NOT NULL
+    );
+    CREATE INDEX idx_audit_created ON audit_logs (createdAtMs DESC);
+    CREATE TABLE staff_players (
+      mojang_id TEXT PRIMARY KEY,
+      mojang_username TEXT NOT NULL,
+      role TEXT NOT NULL,
+      added_at_ms INTEGER NOT NULL,
+      added_by_mojang_id TEXT
+    );
+    CREATE INDEX idx_staff_player_role ON staff_players (role);
+    CREATE TABLE staff_actions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      player_uuid TEXT NOT NULL,
+      action TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+    """;
 }

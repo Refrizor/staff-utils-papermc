@@ -88,39 +88,32 @@ public class CommandStaffUtils extends AbstractBrigadierCommand {
                     sourceStack -> sourceStack.getSender().hasPermission("stafftools.db.test")))
         .then(
             Commands.literal("logs")
+                .requires(source -> source.getSender().hasPermission("stafftools.audit.view"))
                 .executes(
                     ctx -> {
                       CommandSender sender = ctx.getSource().getSender();
 
-                      this.auditLogRepository
-                          .getAuditLogs()
-                          .whenComplete(
-                              (auditEntries, _) -> {
-                                if (auditEntries.isEmpty()) {
-                                  sender.sendMessage(Component.text("No audit logs recorded yet."));
-                                  return;
-                                }
-                                buildAuditLogs(auditEntries)
-                                    .whenComplete(
-                                        (component, _) -> {
-                                          sender.sendMessage(component);
-                                        });
-                              })
-                          .exceptionally(
-                              throwable -> {
-                                sender.sendMessage(
-                                    Component.text(
-                                        "Error on retrieving logs: " + throwable.getMessage(),
-                                        NamedTextColor.RED));
-                                throwable.printStackTrace();
-                                return null;
-                              });
+                      this.auditLogRepository.getAuditLogs()
+                          .thenCompose(this::buildAuditLogs)
+                          .whenComplete((component, error) ->
+                              org.bukkit.Bukkit.getScheduler().runTask(
+                                  org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(getClass()), () -> {
+                                    if (error != null) {
+                                      logger.log(java.util.logging.Level.WARNING, "Failed to retrieve audit logs", error);
+                                      sender.sendMessage(Component.text("Unable to load audit logs right now.", NamedTextColor.RED));
+                                    } else {
+                                      sender.sendMessage(component);
+                                    }
+                                  }));
                       return 1;
                     }))
         .build();
   }
 
   private CompletableFuture<Component> buildAuditLogs(List<AuditEntry> auditEntries) {
+    if (auditEntries.isEmpty()) {
+      return CompletableFuture.completedFuture(Component.text("No audit logs recorded yet."));
+    }
     List<CompletableFuture<Component>> resolvedEntries =
         auditEntries.stream().map(this::buildAuditLogEntry).toList();
 
@@ -148,7 +141,7 @@ public class CommandStaffUtils extends AbstractBrigadierCommand {
         .thenApply(
             staffPlayer -> {
               String username =
-                  staffPlayer.map(StaffPlayer::mojangUsername).orElse("Unknown Player");
+                  staffPlayer.map(StaffPlayer::mojangUsername).orElse(entry.getMetadata() != null ? entry.getMetadata() : entry.getSubjectActorId().toString());
 
               long timestamp = Long.parseLong(entry.getCreatedAtMs());
 

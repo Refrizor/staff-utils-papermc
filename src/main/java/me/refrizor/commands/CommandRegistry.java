@@ -5,20 +5,25 @@ import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import me.refrizor.bootstrap.DIContainer;
+import me.refrizor.db.audit.CommandAuditor;
+import me.refrizor.db.audit.AuditRecorder;
+import me.refrizor.db.audit.AuditedBasicCommand;
 import me.refrizor.StaffToolsPlugin;
 
 public class CommandRegistry {
   private final StaffToolsPlugin plugin;
   private final DIContainer diContainer;
+  private final CommandAuditor auditor;
 
   public CommandRegistry(StaffToolsPlugin plugin, DIContainer diContainer) {
     this.plugin = plugin;
     this.diContainer = diContainer;
+    this.auditor = new CommandAuditor(new AuditRecorder(diContainer.getAuditLogRepository()), plugin.getLogger());
   }
 
   public void registerCommands(Commands commands) {
     // Simple commands
-    registerIfEnabled(commands, "fly", "fly", new CommandFly(plugin));
+    registerIfEnabled(commands, "fly", "fly", new CommandFly());
 
     // Brigadier commands
     registerIfEnabled(commands, "timeutils", new CommandTimeUtils().createCommand());
@@ -46,7 +51,7 @@ public class CommandRegistry {
       return;
     }
 
-    registrar.register(command);
+    registrar.register((LiteralCommandNode<CommandSourceStack>) auditor.wrap(command));
   }
 
   private void registerIfEnabled(
@@ -55,6 +60,6 @@ public class CommandRegistry {
       return;
     }
 
-    registrar.register(label, command);
+    registrar.register(label, new AuditedBasicCommand(label, command, auditor));
   }
 }

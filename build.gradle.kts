@@ -6,7 +6,7 @@ group = "me.refrizor"
 version = "1.0-SNAPSHOT"
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(26))
 }
 
 repositories {
@@ -18,9 +18,11 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.2.build.+")
+    compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")
     implementation("org.xerial:sqlite-jdbc:3.53.4.0")
 
+    testImplementation("io.papermc.paper:paper-api:26.2.build.135-stable")
+    testImplementation("org.mockito:mockito-core:5.23.0")
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -31,7 +33,7 @@ tasks.test {
 }
 
 tasks.jar {
-    destinationDirectory.set(
-        file("C:/Users/devco/Desktop/MC Servers/StaffUtils/plugins")
-    )
+    from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) })
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude("META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "module-info.class", "META-INF/versions/**/module-info.class")
 }

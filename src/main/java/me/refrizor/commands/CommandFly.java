@@ -2,16 +2,12 @@ package me.refrizor.commands;
 
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import me.refrizor.StaffToolsPlugin;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 public class CommandFly implements BasicCommand {
-    private final StaffToolsPlugin plugin;
-    public CommandFly(StaffToolsPlugin plugin) {
-        this.plugin = plugin;
-    }
+
 
     @Override
     public @Nullable String permission() {
@@ -22,7 +18,7 @@ public class CommandFly implements BasicCommand {
     public void execute(CommandSourceStack source, String[] strings) {
         if(!(source.getSender() instanceof Player player)){
             source.getSender().sendRichMessage("You must be a player to execute this command.");
-            return;
+            throw new IllegalArgumentException("This command requires a player");
         }
 
       if(!player.getAllowFlight()){

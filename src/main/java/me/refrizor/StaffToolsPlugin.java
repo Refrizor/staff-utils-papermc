@@ -108,6 +108,7 @@ public class StaffToolsPlugin extends JavaPlugin {
 
   @Override
   public void onDisable() {
+    if (databaseManager != null) databaseManager.close();
     super.onDisable();
   }
 }

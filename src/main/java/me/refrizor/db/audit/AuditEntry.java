@@ -1,6 +1,6 @@
 package me.refrizor.db.audit;
 
-import org.eclipse.sisu.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 
