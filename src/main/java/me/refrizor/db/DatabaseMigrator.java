@@ -15,12 +15,31 @@ import java.util.logging.Logger;
 public class DatabaseMigrator {
   private final DatabaseManager databaseManager;
   private final Logger logger;
-  private final List<Migration> migrations =
-      List.of(new InitialSchemaMigration());
+  private final List<Migration> migrations;
 
   public DatabaseMigrator(DatabaseManager databaseManager, Logger logger) {
+    this(databaseManager, logger, registeredMigrations());
+  }
+
+  // Runner constructor
+  DatabaseMigrator(DatabaseManager databaseManager, Logger logger, List<Migration> migrations) {
+    this.migrations = migrations.stream().sorted(Comparator.comparingInt(Migration::version)).toList();
+    var versions = new java.util.HashSet<Integer>();
+    var names = new java.util.HashSet<String>();
+    for (Migration migration : this.migrations) {
+      if (migration.version() <= 0 || !versions.add(migration.version())) {
+        throw new IllegalArgumentException("Migration versions must be positive and unique");
+      }
+      if (migration.name() == null || migration.name().isBlank() || !names.add(migration.name())) {
+        throw new IllegalArgumentException("Migration names must be nonblank and unique");
+      }
+    }
     this.databaseManager = databaseManager;
     this.logger = logger;
+  }
+
+  static List<Migration> registeredMigrations() {
+    return List.of(new InitialSchemaMigration());
   }
 
   public void migrate() throws SQLException {
@@ -29,10 +48,7 @@ public class DatabaseMigrator {
 
       int currentVersion = getCurrentVersion(connection);
 
-      List<Migration> orderedMigrations =
-          migrations.stream().sorted(Comparator.comparingInt(Migration::version)).toList();
-
-      for (Migration migration : orderedMigrations) {
+      for (Migration migration : migrations) {
         if (migration.version() <= currentVersion) {
           continue;
         }
@@ -80,7 +96,7 @@ public class DatabaseMigrator {
 
       connection.commit();
 
-    } catch (SQLException e) {
+    } catch (SQLException | RuntimeException e) {
       try {
         connection.rollback();
       } catch (SQLException rollbackException) {
