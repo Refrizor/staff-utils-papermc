@@ -27,7 +27,8 @@ public class InitialSchemaMigration implements Migration {
     }
   }
 
-  private static final String SCHEMA = """
+  private static final String SCHEMA =
+"""
     CREATE TABLE audit_logs (
       id TEXT PRIMARY KEY,
       subjectActorId TEXT NOT NULL,
@@ -36,8 +37,8 @@ public class InitialSchemaMigration implements Migration {
       result TEXT NOT NULL,
       reason TEXT,
       metadata TEXT,
-      createdAtMs INTEGER NOT NULL
-    );
+      createdAtMs INTEGER NOT NULL DEFAULT (CAST(ROUND(unixepoch('subsec') * 1000) AS INTEGER))
+      );
     CREATE INDEX idx_audit_created ON audit_logs (createdAtMs DESC);
     CREATE TABLE staff_players (
       mojang_id TEXT PRIMARY KEY,
@@ -53,5 +54,11 @@ public class InitialSchemaMigration implements Migration {
       action TEXT NOT NULL,
       created_at INTEGER NOT NULL
     );
+    CREATE TABLE vanished_players (
+      playerId    UUID PRIMARY KEY REFERENCES staff_players(mojang_id),
+      flags       BIGINT NOT NULL DEFAULT 0,
+      createdAtMs INTEGER NOT NULL DEFAULT (CAST(ROUND(unixepoch('subsec') * 1000) AS INTEGER))
+    );
+    CREATE INDEX idx_vanished_players_flags ON vanished_players (flags);
     """;
 }
